@@ -1,0 +1,114 @@
+import json
+import os
+
+DATA_FILE = "library_data.json"
+
+
+class Library:
+
+    def __init__(self):
+        self.books = self.load_data()
+
+    def load_data(self):
+        if os.path.exists(DATA_FILE):
+            with open(DATA_FILE, "r") as file:
+                return json.load(file)
+        return {}
+
+    def save_data(self):
+        with open(DATA_FILE, "w") as file:
+            json.dump(self.books, file, indent=4)
+
+    def add_book(self, book_id, title, author):
+        if book_id in self.books:
+            print(f"\n[!] Book ID '{book_id}' already exists.")
+            return
+        self.books[book_id] = {
+            "title": title,
+            "author": author,
+            "issued_to": None,
+        }
+        self.save_data()
+        print(f"\n[+] Book '{title}' added successfully!")
+
+    def display_books(self):
+        if not self.books:
+            print("\n[!] The library is currently empty.")
+            return
+        print("\n" + "=" * 65)
+        print(f"{'ID':<10} {'Title':<25} {'Author':<18} {'Status':<12}")
+        print("=" * 65)
+        for book_id, info in self.books.items():
+            status = (
+                "Available"
+                if not info["issued_to"]
+                else f"Issued ({info['issued_to']})"
+            )
+            print(
+                f"{book_id:<10} {info['title']:<25} {info['author']:<18} {status:<12}"
+            )
+        print("=" * 65)
+
+    def issue_book(self, book_id, member_name):
+        if book_id not in self.books:
+            print(f"\n[!] Book ID '{book_id}' not found.")
+        elif self.books[book_id]["issued_to"]:
+            print(
+                f"\n[!] Book is already issued to {self.books[book_id]['issued_to']}."
+            )
+        else:
+            self.books[book_id]["issued_to"] = member_name
+            self.save_data()
+            print(
+                f"\n[+] Book '{self.books[book_id]['title']}' issued to {member_name}."
+            )
+
+    def return_book(self, book_id):
+        if book_id not in self.books:
+            print(f"\n[!] Book ID '{book_id}' not found.")
+        elif not self.books[book_id]["issued_to"]:
+            print("\n[!] This book was not issued.")
+        else:
+            member = self.books[book_id]["issued_to"]
+            self.books[book_id]["issued_to"] = None
+            self.save_data()
+            print(
+                f"\n[+] Book '{self.books[book_id]['title']}' returned by {member}."
+            )
+
+
+def main():
+    library = Library()
+    while True:
+        print("\n--- 📚 LIBRARY MANAGEMENT SYSTEM ---")
+        print("1. Add Book")
+        print("2. View All Books")
+        print("3. Issue Book")
+        print("4. Return Book")
+        print("5. Exit")
+
+        choice = input("\nEnter your choice (1-5): ").strip()
+
+        if choice == "1":
+            book_id = input("Enter Book ID: ").strip()
+            title = input("Enter Book Title: ").strip()
+            author = input("Enter Author Name: ").strip()
+            library.add_book(book_id, title, author)
+        elif choice == "2":
+            library.display_books()
+        elif choice == "3":
+            book_id = input("Enter Book ID to issue: ").strip()
+            member = input("Enter Member Name: ").strip()
+            library.issue_book(book_id, member)
+        elif choice == "4":
+            book_id = input("Enter Book ID to return: ").strip()
+            library.return_book(book_id)
+        elif choice == "5":
+            print("\nExiting Library Management System. Goodbye!")
+            break
+        else:
+            print("\n[!] Invalid choice. Please enter a number between 1 and 5.")
+
+
+if __name__ == "__main__":
+    main()
